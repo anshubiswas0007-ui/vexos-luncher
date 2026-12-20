@@ -206,11 +206,30 @@ else:
     print("VEXOS: vexos_logo.png not found, using vector logo")
 
 
+LOGO_RES = "vexos_logo" if _logo_src is not None else "ic_vexos_logo"
+
+# --- app icon + splash use the real logo when available ---
+if _logo_src is not None:
+    pathlib.Path("ZalithLauncher/src/main/res/drawable/vexos_icon_fg.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<inset xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    android:drawable="@drawable/vexos_logo"\n'
+        '    android:inset="20%" />\n')
+    patch("ZalithLauncher/src/main/res/mipmap-anydpi-v26/ic_launcher.xml", [
+        ('android:drawable="@drawable/ic_launcher_foreground"', 'android:drawable="@drawable/vexos_icon_fg"'),
+    ])
+    patch("ZalithLauncher/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml", [
+        ('android:drawable="@drawable/ic_launcher_foreground"', 'android:drawable="@drawable/vexos_icon_fg"'),
+    ])
+    patch("ZalithLauncher/src/main/res/drawable/splash_launcher.xml", [
+        ('android:drawable="@drawable/ic_launcher_foreground"', 'android:drawable="@drawable/vexos_logo"'),
+    ])
+
 patch("ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/splash/WelcomeScreen.kt", [
-    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.vexos_logo)"),
+    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable." + LOGO_RES + ")"),
 ])
 patch("ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/content/settings/AboutInfoScreen.kt", [
-    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.vexos_logo)"),
+    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable." + LOGO_RES + ")"),
 ])
 
 # --- VEXOS hero card at the top of the home screen ---
