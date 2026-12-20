@@ -14,18 +14,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
+      - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "ndk;25.2.9519653"
+          set -e
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          echo "using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "ndk;25.2.9519653"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/ndk"
 
       - name: Fetch launcher source
         run: |
           git clone --depth 1 https://github.com/ZalithLauncher/ZalithLauncher2.git src
           cd src
+          chmod +x gradlew
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Apply VEXOS branding and theme
@@ -38,6 +42,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/MovTery/BuildKeys.git /tmp/buildkeys
           cd /tmp/buildkeys
+          chmod +x gradlew
           sed -i 's|^group = "com.movtery.buildkeys"|group = "com.github.MovTery.BuildKeys"|' build.gradle.kts
           ./gradlew --no-daemon :core:publishToMavenLocal
 
@@ -45,6 +50,7 @@ jobs:
         run: |
           git clone --depth 1 --branch 1.2.0 https://github.com/MovTery/noteweaver-lib.git /tmp/noteweaver
           cd /tmp/noteweaver
+          chmod +x gradlew
           sed -i 's|group = "io.github.movtery"|group = "com.github.MovTery.noteweaver-lib"|' build.gradle.kts
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           ./gradlew --no-daemon \
@@ -57,7 +63,6 @@ jobs:
       - name: Build APK (arm64)
         run: |
           cd src
-          chmod +x gradlew
           ./gradlew --no-daemon --max-workers=2 -Darch=arm64 :ZalithLauncher:assembleDebug
 
       - name: Upload APK
@@ -66,4 +71,3 @@ jobs:
           name: VEXOS_LAUNCHER_apk
           path: src/ZalithLauncher/build/outputs/apk/debug/*.apk
           retention-days: 30
-          
