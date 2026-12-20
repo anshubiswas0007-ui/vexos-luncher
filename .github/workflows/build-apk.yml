@@ -36,6 +36,7 @@ jobs:
         run: |
           cd src
           python3 "$GITHUB_WORKSPACE/vexos_patch.py"
+          python3 "$GITHUB_WORKSPACE/vexos_patch2.py"
 
       - name: Build BuildKeys library
         run: |
