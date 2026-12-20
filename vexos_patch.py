@@ -258,18 +258,31 @@ rail = """        Row(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-            ) {
+            ) { // VEXOS_RAIL_OPEN
             TopBar("""
 
 if anchor in ms:
     ms = ms.replace(anchor, rail, 1)
-    tail = "        }\n    }\n}"
-    i = ms.rfind(tail)
-    if i != -1:
-        ms = ms[:i] + "            }\n        }\n    }\n}" + ms[i + len(tail):]
+    # find the Column's opening brace (the one right before our marker) and its match
+    marker = "// VEXOS_RAIL_OPEN"
+    mi = ms.index(marker)
+    open_idx = ms.rindex("{", 0, mi)
+    depth = 0
+    close_idx = None
+    for i in range(open_idx, len(ms)):
+        ch = ms[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                close_idx = i
+                break
+    if close_idx is not None:
+        ms = ms[:close_idx + 1] + "\n        }" + ms[close_idx + 1:]
+        print("patched MainScreen rail (balanced)")
     else:
-        print("WARN: MainScreen tail anchor not found")
-    print("patched MainScreen rail")
+        print("WARN: could not find matching brace")
 else:
     print("WARN: MainScreen anchor not found")
 
