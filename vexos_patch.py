@@ -187,11 +187,30 @@ VEXOS_LOGO = """<?xml version="1.0" encoding="utf-8"?>
 """
 pathlib.Path("ZalithLauncher/src/main/res/drawable/ic_vexos_logo.xml").write_text(VEXOS_LOGO)
 
+# --- use the real VEXOS logo image if the repo provides one (vexos_logo.png) ---
+import os, shutil
+_logo_src = None
+_ws = os.environ.get("GITHUB_WORKSPACE")
+if _ws:
+    _cand = pathlib.Path(_ws) / "vexos_logo.png"
+    if _cand.is_file():
+        _logo_src = _cand
+if _logo_src is None:
+    _cand = pathlib.Path("../vexos_logo.png")
+    if _cand.is_file():
+        _logo_src = _cand
+if _logo_src is not None:
+    shutil.copyfile(_logo_src, "ZalithLauncher/src/main/res/drawable/vexos_logo.png")
+    print("VEXOS: real logo image installed")
+else:
+    print("VEXOS: vexos_logo.png not found, using vector logo")
+
+
 patch("ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/splash/WelcomeScreen.kt", [
-    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.ic_vexos_logo)"),
+    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.vexos_logo)"),
 ])
 patch("ZalithLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/content/settings/AboutInfoScreen.kt", [
-    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.ic_vexos_logo)"),
+    ("painterResource(R.drawable.img_launcher)", "painterResource(R.drawable.vexos_logo)"),
 ])
 
 # --- VEXOS hero card at the top of the home screen ---
