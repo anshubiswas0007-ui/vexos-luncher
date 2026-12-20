@@ -248,12 +248,17 @@ rail = """        Row(
         ) {
             VexosRail(
                 inLauncherScreen = inLauncherScreen,
-                inSettingsScreen = inSettingsScreen,
+                inSettingsScreen = mainScreenKey is NestedNavKey.Settings,
                 onHome = toMainScreen,
                 onVersions = {
                     screenBackStackModel.mainScreen.navigateTo(NormalNavKey.VersionsManager)
                 },
-                onSettings = toSettingsScreen
+                onSettings = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = screenBackStackModel.settingsScreen
+                    )
+                }
             )
             Column(
                 modifier = Modifier
